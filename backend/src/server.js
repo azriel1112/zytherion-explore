@@ -1,0 +1,24 @@
+import express from 'express';
+import cors from 'cors';
+import morgan from 'morgan';
+import dotenv from 'dotenv';
+import authRoutes from './routes/auth.routes.js';
+import walletRoutes from './routes/wallet.routes.js';
+import txRoutes from './routes/tx.routes.js';
+import blockRoutes from './routes/block.routes.js';
+import { initDemoData } from './services/store.js';
+
+dotenv.config();
+initDemoData();
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(morgan('dev'));
+app.get('/', (_, res) => res.json({ app: 'Zytherion API', chainId: process.env.CHAIN_ID || 'zytherion', status: 'online' }));
+app.use('/api/auth', authRoutes);
+app.use('/api/wallet', walletRoutes);
+app.use('/api/transactions', txRoutes);
+app.use('/api/blocks', blockRoutes);
+app.use((err, req, res, next) => res.status(err.status || 500).json({ message: err.message || 'Server error' }));
+const port = process.env.PORT || 3724;
+app.listen(port, () => console.log(`Zytherion API running at http://localhost:${port}`));
